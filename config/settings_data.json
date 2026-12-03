@@ -134,7 +134,7 @@
     "fast_shipping_days_min": 3,
     "fast_shipping_days_max": 4,
     "standard_shipping_days_min": 6,
-    "standard_shipping_days_max": 8,
+    "standard_shipping_days_max": 7,
     "sections": {
       "main-password-header": {
         "type": "main-password-header",
