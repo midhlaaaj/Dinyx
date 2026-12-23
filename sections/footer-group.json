@@ -1,7 +1,48 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "name": "t:sections.footer.name",
   "type": "footer",
   "sections": {
+    "floating_whatsapp_PwDbkp": {
+      "type": "floating-whatsapp",
+      "name": "Floating WhatsApp",
+      "settings": {
+        "phone_number": "8075356149",
+        "prefilled_message": "Hi! I have a question about your store.",
+        "include_page_info": true,
+        "header_title": "Chat with us",
+        "welcome_message": "Hi there 👋\nHow can we help you today?",
+        "reply_time": "Typically replies within 24 hour",
+        "cta_label": "Start chat",
+        "popup_delay": 8,
+        "allow_drag": true,
+        "allow_hide": true,
+        "hide_reset_days": 7,
+        "show_on_desktop": true,
+        "show_on_mobile": true,
+        "position": "right",
+        "offset_x_desktop": 24,
+        "offset_y_desktop": 24,
+        "offset_x_mobile": 14,
+        "offset_y_mobile": 80,
+        "size_desktop": 56,
+        "size_mobile": 48,
+        "shape": "circle",
+        "button_color": "#25D366",
+        "icon_color": "#ffffff",
+        "popup_bg": "#ffffff",
+        "popup_text": "#1f2933",
+        "z_index": 100
+      }
+    },
     "newsletter_w7qEdb": {
       "type": "newsletter",
       "blocks": {
@@ -51,11 +92,13 @@
         "show_policy": false,
         "margin_top": 0,
         "padding_top": 36,
-        "padding_bottom": 36
+        "custom_policy_link": "",
+        "custom_policy_label": "Our Policy"
       }
     }
   },
   "order": [
+    "floating_whatsapp_PwDbkp",
     "newsletter_w7qEdb",
     "footer"
   ]
