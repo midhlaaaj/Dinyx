@@ -15,7 +15,7 @@
       "type": "floating-whatsapp",
       "name": "Floating WhatsApp",
       "settings": {
-        "phone_number": "8075356149",
+        "phone_number": "918075356149",
         "prefilled_message": "Hi! I have a question about your store.",
         "include_page_info": true,
         "header_title": "Chat with us",
@@ -36,7 +36,7 @@
         "size_desktop": 56,
         "size_mobile": 48,
         "shape": "circle",
-        "button_color": "#25D366",
+        "button_color": "#25d366",
         "icon_color": "#ffffff",
         "popup_bg": "#ffffff",
         "popup_text": "#1f2933",
