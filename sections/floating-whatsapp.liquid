@@ -1,0 +1,557 @@
+{%- comment -%}
+  Floating WhatsApp
+  Save as: sections/floating-whatsapp.liquid
+  Then add it in Theme Editor > Add section (or add {% section 'floating-whatsapp' %} to theme.liquid, just before </body>).
+  Tip: for sections added in the editor on OS 2.0 themes, put it in the "Footer" group so it shows on every page.
+{%- endcomment -%}
+
+{%- liquid
+  assign raw_number = section.settings.phone_number | strip
+  assign clean_number = raw_number | replace: '+', '' | replace: ' ', '' | replace: '-', '' | replace: '(', '' | replace: ')', ''
+-%}
+
+{%- if clean_number != blank -%}
+<div
+  id="fwa-{{ section.id }}"
+  class="fwa fwa--{{ section.settings.position }} fwa--{{ section.settings.shape }}"
+  data-section-id="{{ section.id }}"
+  data-allow-hide="{{ section.settings.allow_hide }}"
+  data-allow-drag="{{ section.settings.allow_drag }}"
+  data-popup-delay="{{ section.settings.popup_delay }}"
+  data-reset-days="{{ section.settings.hide_reset_days }}"
+  data-in-editor="{{ request.design_mode }}"
+  hidden
+>
+  <style>
+    #fwa-{{ section.id }} {
+      --fwa-color: {{ section.settings.button_color }};
+      --fwa-icon: {{ section.settings.icon_color }};
+      --fwa-size-d: {{ section.settings.size_desktop }}px;
+      --fwa-size-m: {{ section.settings.size_mobile }}px;
+      --fwa-off-x-d: {{ section.settings.offset_x_desktop }}px;
+      --fwa-off-y-d: {{ section.settings.offset_y_desktop }}px;
+      --fwa-off-x-m: {{ section.settings.offset_x_mobile }}px;
+      --fwa-off-y-m: {{ section.settings.offset_y_mobile }}px;
+      --fwa-bg: {{ section.settings.popup_bg }};
+      --fwa-text: {{ section.settings.popup_text }};
+      --fwa-z: {{ section.settings.z_index }};
+      --fwa-size: var(--fwa-size-d);
+      --fwa-off-x: var(--fwa-off-x-d);
+      --fwa-off-y: var(--fwa-off-y-d);
+    }
+    @media (max-width: 749px) {
+      #fwa-{{ section.id }} {
+        --fwa-size: var(--fwa-size-m);
+        --fwa-off-x: var(--fwa-off-x-m);
+        --fwa-off-y: var(--fwa-off-y-m);
+      }
+      {%- unless section.settings.show_on_mobile -%}
+      #fwa-{{ section.id }} { display: none !important; }
+      {%- endunless -%}
+    }
+    {%- unless section.settings.show_on_desktop -%}
+    @media (min-width: 750px) { #fwa-{{ section.id }} { display: none !important; } }
+    {%- endunless -%}
+  </style>
+
+  <div class="fwa__wrap" data-wrap>
+    {%- comment -%} Chat popup {%- endcomment -%}
+    <div class="fwa__popup" data-popup role="dialog" aria-label="{{ section.settings.header_title | escape }}" hidden>
+      <div class="fwa__popup-head">
+        <span class="fwa__popup-title">{{ section.settings.header_title }}</span>
+        <button type="button" class="fwa__x" data-close-popup aria-label="Close chat">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="fwa__popup-body">
+        <p class="fwa__bubble">{{ section.settings.welcome_message | escape }}</p>
+        {%- if section.settings.reply_time != blank -%}
+          <p class="fwa__meta">{{ section.settings.reply_time | escape }}</p>
+        {%- endif -%}
+      </div>
+      <a class="fwa__cta" data-cta
+         href="https://wa.me/{{ clean_number }}"
+         data-base="https://wa.me/{{ clean_number }}"
+         data-prefill="{{ section.settings.prefilled_message | escape }}"
+         data-append-product="{{ section.settings.include_page_info }}"
+         target="_blank" rel="noopener noreferrer">
+        {{ section.settings.cta_label }}
+      </a>
+    </div>
+
+    {%- comment -%} Main button + controls {%- endcomment -%}
+    <div class="fwa__row">
+      <button type="button" class="fwa__btn" data-btn aria-label="Chat with us on WhatsApp" aria-expanded="false">
+        <svg class="fwa__ico" viewBox="0 0 32 32" aria-hidden="true">
+          <path fill="currentColor" d="M16.04 3C9.4 3 4 8.38 4 15.01c0 2.12.55 4.19 1.6 6.01L4 29l8.16-1.57a12.03 12.03 0 0 0 3.88.64C22.68 28.07 28 22.7 28 16.07 28 9.4 22.68 3 16.04 3Zm0 22.03c-1.2 0-2.38-.2-3.5-.6l-.5-.18-4.84.93.97-4.7-.2-.5a9.9 9.9 0 0 1-1.52-5.27c0-5.48 4.5-9.93 10.04-9.93 5.47 0 9.92 4.45 9.92 9.9 0 5.49-4.45 10.35-9.97 10.35Zm5.47-7.45c-.3-.15-1.77-.87-2.04-.97-.28-.1-.48-.15-.68.15-.2.3-.78.97-.95 1.17-.18.2-.35.22-.65.07-.3-.15-1.27-.47-2.42-1.5-.9-.8-1.5-1.78-1.68-2.08-.17-.3-.02-.46.13-.6.14-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.38-.03-.52-.07-.15-.68-1.64-.93-2.25-.24-.58-.5-.5-.68-.5h-.58c-.2 0-.52.07-.8.38-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.1 3.2 5.08 4.5.7.3 1.26.48 1.7.62.72.23 1.37.2 1.88.12.57-.08 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.13-.27-.2-.57-.35Z"/>
+        </svg>
+        <span class="fwa__dot" data-dot aria-hidden="true"></span>
+      </button>
+      {%- if section.settings.allow_hide -%}
+      <button type="button" class="fwa__close" data-hide aria-label="Close WhatsApp button" title="Close">
+        <svg viewBox="0 0 24 24" width="9" height="9" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      {%- endif -%}
+    </div>
+  </div>
+
+  <style>
+    #fwa-{{ section.id }}[hidden] { display: none !important; }
+    #fwa-{{ section.id }} .fwa__wrap[hidden] { display: none !important; }
+    #fwa-{{ section.id }} { position: fixed; z-index: var(--fwa-z); pointer-events: none; inset: 0; font-family: inherit; }
+    #fwa-{{ section.id }} * { box-sizing: border-box; }
+    #fwa-{{ section.id }} .fwa__wrap {
+      position: fixed; pointer-events: auto; display: flex; flex-direction: column; gap: 10px;
+      bottom: var(--fwa-off-y); touch-action: none;
+    }
+    #fwa-{{ section.id }}.fwa--right .fwa__wrap { right: var(--fwa-off-x); align-items: flex-end; }
+    #fwa-{{ section.id }}.fwa--left  .fwa__wrap { left: var(--fwa-off-x);  align-items: flex-start; }
+    #fwa-{{ section.id }} .fwa__wrap.is-dragged { right: auto; bottom: auto; align-items: flex-end; }
+
+    #fwa-{{ section.id }} .fwa__row { display: flex; align-items: center; gap: 8px; position: relative; }
+    #fwa-{{ section.id }}.fwa--left .fwa__row { flex-direction: row-reverse; }
+
+    #fwa-{{ section.id }} .fwa__btn {
+      position: relative; width: var(--fwa-size); height: var(--fwa-size); padding: 0; border: 0;
+      background: var(--fwa-color); color: var(--fwa-icon); cursor: pointer; display: grid; place-items: center;
+      border-radius: 50%; box-shadow: 0 4px 14px rgba(0,0,0,.18); touch-action: none; user-select: none; -webkit-user-select: none;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    #fwa-{{ section.id }}.fwa--rounded .fwa__btn { border-radius: calc(var(--fwa-size) * .3); }
+    #fwa-{{ section.id }} .fwa__btn:hover { transform: scale(1.05); box-shadow: 0 6px 18px rgba(0,0,0,.22); }
+    #fwa-{{ section.id }} .fwa__btn:focus-visible,
+    #fwa-{{ section.id }} .fwa__close:focus-visible,
+    #fwa-{{ section.id }} .fwa__x:focus-visible,
+    #fwa-{{ section.id }} .fwa__cta:focus-visible,
+    #fwa-{{ section.id }} .fwa__ico { width: 52%; height: 52%; pointer-events: none; }
+    #fwa-{{ section.id }} .fwa__btn.is-dragging { cursor: grabbing; transition: none; transform: scale(1.06); }
+
+    #fwa-{{ section.id }} .fwa__dot {
+      position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%;
+      background: #ff3b30; border: 2px solid #fff; display: none;
+    }
+    #fwa-{{ section.id }} .fwa__dot.is-on { display: block; }
+
+    /* Close (x) button on the top-right corner of the icon */
+    #fwa-{{ section.id }} .fwa__close {
+      position: absolute; top: -4px; right: -4px; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 50%;
+      background: var(--fwa-bg); color: var(--fwa-text); display: grid; place-items: center; cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0,0,0,.28); opacity: .92;
+    }
+    #fwa-{{ section.id }} .fwa__close:hover { opacity: 1; }
+        /* Popup */
+    #fwa-{{ section.id }} .fwa__popup {
+      position: fixed; left: 8px; top: 8px; pointer-events: auto;
+      width: min(300px, calc(100vw - 16px)); max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px);
+      overflow-y: auto; overscroll-behavior: contain;
+      background: var(--fwa-bg); color: var(--fwa-text);
+      border-radius: 14px; box-shadow: 0 10px 32px rgba(0,0,0,.2);
+      animation: fwa-pop-{{ section.id }} .2s ease; touch-action: auto;
+    }
+    #fwa-{{ section.id }} .fwa__popup[hidden] { display: none; }
+    #fwa-{{ section.id }} .fwa__popup-head {
+      background: var(--fwa-color); color: var(--fwa-icon); padding: 12px 10px 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; font-weight: 600; font-size: 14px;
+    }
+    #fwa-{{ section.id }} .fwa__popup-body { padding: 16px; }
+    #fwa-{{ section.id }} .fwa__bubble {
+      margin: 0; padding: 10px 12px; border-radius: 4px 12px 12px 12px; font-size: 14px; line-height: 1.45;
+      background: color-mix(in srgb, var(--fwa-text) 7%, var(--fwa-bg)); white-space: pre-line;
+    }
+    #fwa-{{ section.id }} .fwa__meta { margin: 8px 2px 0; font-size: 12px; opacity: .6; }
+    #fwa-{{ section.id }} .fwa__cta {
+      display: block; margin: 0 16px 16px; padding: 11px 14px; text-align: center; text-decoration: none;
+      background: var(--fwa-color); color: var(--fwa-icon); border-radius: 999px; font-size: 14px; font-weight: 600;
+    }
+    #fwa-{{ section.id }} .fwa__cta:hover { filter: brightness(.95); }
+
+    @keyframes fwa-pop-{{ section.id }} { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      #fwa-{{ section.id }} * { animation: none !important; transition: none !important; }
+    }
+  </style>
+
+  <script>
+    (function () {
+      var root = document.getElementById('fwa-{{ section.id }}');
+      if (!root || root.dataset.init) return;
+      root.dataset.init = '1';
+
+      var KEY = 'fwa_state_{{ section.id }}';
+      var wrap = root.querySelector('[data-wrap]');
+      var btn = root.querySelector('[data-btn]');
+      var popup = root.querySelector('[data-popup]');
+      var dot = root.querySelector('[data-dot]');
+      var cta = root.querySelector('[data-cta]');
+      root.appendChild(popup); // popup lives outside the draggable wrapper so it can never be cut off
+      var inEditor = root.dataset.inEditor === 'true';
+      var allowDrag = root.dataset.allowDrag === 'true';
+      var allowHide = root.dataset.allowHide === 'true';
+      var popupDelay = parseInt(root.dataset.popupDelay, 10) || 0;
+      var resetDays = parseInt(root.dataset.resetDays, 10) || 0;
+
+      var state = { hidden: false, x: null, y: null, t: Date.now() };
+      try {
+        var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+        if (saved) {
+          state = Object.assign(state, saved);
+          if (state.hidden && resetDays > 0 && Date.now() - (state.t || 0) > resetDays * 864e5) state.hidden = false;
+        }
+      } catch (e) {}
+      if (inEditor) state.hidden = false;
+
+      function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+      // Prefilled message (+ optional page info)
+      function buildLink() {
+        var text = cta.dataset.prefill || '';
+        if (cta.dataset.appendProduct === 'true') text += (text ? '\n' : '') + window.location.href;
+        cta.href = cta.dataset.base + (text ? '?text=' + encodeURIComponent(text) : '');
+      }
+      buildLink();
+
+      function vw() { return document.documentElement.clientWidth || window.innerWidth; }
+      function vh() { return window.innerHeight; }
+
+      // Keep the popup fully inside the visible screen, next to the button
+      function positionPopup() {
+        if (popup.hidden) return;
+        var M = 8, GAP = 10;
+        var b = btn.getBoundingClientRect();
+        var W = vw(), H = vh();
+        popup.style.maxHeight = (H - M * 2) + 'px';
+        var pw = popup.offsetWidth, ph = popup.offsetHeight;
+
+        // Horizontal: align with the button's edge, then clamp into the screen
+        var left = (b.left + b.width / 2 > W / 2) ? b.right - pw : b.left;
+        left = Math.min(Math.max(M, left), W - pw - M);
+
+        // Vertical: above the button if it fits, otherwise below, otherwise pinned in view
+        var top, origin;
+        if (b.top - GAP - ph >= M) { top = b.top - GAP - ph; origin = 'bottom'; }
+        else if (b.bottom + GAP + ph <= H - M) { top = b.bottom + GAP; origin = 'top'; }
+        else { top = Math.min(Math.max(M, b.top - GAP - ph), H - ph - M); origin = 'bottom'; }
+
+        popup.style.left = left + 'px';
+        popup.style.top = top + 'px';
+        popup.style.transformOrigin = origin + ((b.left + b.width / 2 > W / 2) ? ' right' : ' left');
+      }
+
+      function applyPosition() {
+        if (state.x !== null) {
+          var w = wrap.offsetWidth, h = wrap.offsetHeight;
+          var x = Math.min(Math.max(0, state.x), vw() - w);
+          var y = Math.min(Math.max(0, state.y), vh() - h);
+          wrap.classList.add('is-dragged');
+          wrap.style.left = x + 'px';
+          wrap.style.top = y + 'px';
+        }
+        positionPopup();
+      }
+
+      function render() {
+        root.hidden = false;
+        wrap.hidden = state.hidden;
+        if (state.hidden) closePopup();
+        applyPosition();
+      }
+
+      function popupOpen() { return !popup.hidden; }
+      function openPopup() {
+        popup.hidden = false; btn.setAttribute('aria-expanded', 'true');
+        dot.classList.remove('is-on');
+        positionPopup();
+      }
+      function closePopup() {
+        popup.hidden = true; btn.setAttribute('aria-expanded', 'false');
+      }
+
+      // Drag logic (mouse, touch, pen) with tap threshold
+      var drag = null, moved = false;
+      btn.addEventListener('pointerdown', function (e) {
+        if (!allowDrag || e.button > 0) return;
+        var r = wrap.getBoundingClientRect();
+        drag = { sx: e.clientX, sy: e.clientY, ox: r.left, oy: r.top, id: e.pointerId };
+        moved = false;
+        try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      btn.addEventListener('pointermove', function (e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        var dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+        if (!moved && Math.abs(dx) + Math.abs(dy) < 6) return;
+        moved = true;
+        btn.classList.add('is-dragging');
+        state.x = drag.ox + dx; state.y = drag.oy + dy;
+        applyPosition();
+      });
+      function endDrag(e) {
+        if (!drag) return;
+        try { btn.releasePointerCapture(drag.id); } catch (err) {}
+        btn.classList.remove('is-dragging');
+        if (moved) {
+          // Snap to nearest horizontal edge for a tidy resting position
+          var w = wrap.offsetWidth;
+          var snapLeft = state.x + w / 2 < vw() / 2;
+          state.x = snapLeft ? 12 : vw() - w - 12;
+          applyPosition(); save();
+        }
+        drag = null;
+      }
+      btn.addEventListener('pointerup', endDrag);
+      btn.addEventListener('pointercancel', endDrag);
+
+      // Click toggles popup (ignored if the pointer was dragged)
+      btn.addEventListener('click', function (e) {
+        if (moved) { moved = false; e.preventDefault(); return; }
+        popupOpen() ? closePopup() : openPopup();
+      });
+
+      root.querySelector('[data-close-popup]').addEventListener('click', closePopup);
+
+      var hideBtn = root.querySelector('[data-hide]');
+      if (hideBtn) hideBtn.addEventListener('click', function () {
+        state.hidden = true; state.t = Date.now(); save(); render();
+      });
+
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && popupOpen()) { closePopup(); btn.focus(); } });
+      window.addEventListener('resize', applyPosition);
+      window.addEventListener('orientationchange', function () { setTimeout(applyPosition, 250); });
+      if (window.visualViewport) window.visualViewport.addEventListener('resize', positionPopup);
+
+      render();
+
+      // Gentle nudge after a delay: red dot (never auto-opens over the page)
+      if (popupDelay > 0 && !state.hidden && !sessionStorage.getItem(KEY + '_nudged')) {
+        setTimeout(function () {
+          if (!popupOpen()) dot.classList.add('is-on');
+          try { sessionStorage.setItem(KEY + '_nudged', '1'); } catch (e) {}
+        }, popupDelay * 1000);
+      }
+
+      // Theme editor: re-render cleanly when settings change
+      document.addEventListener('shopify:section:load', function () {});
+    })();
+  </script>
+</div>
+{%- elsif request.design_mode -%}
+  <div style="padding:12px 16px;background:#fff8e1;border:1px solid #f0d98a;font-size:13px;position:fixed;bottom:16px;right:16px;z-index:9999;border-radius:8px;">
+    Floating WhatsApp: add your phone number in the section settings.
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Floating WhatsApp",
+  "tag": "section",
+  "class": "fwa-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Contact"
+    },
+    {
+      "type": "text",
+      "id": "phone_number",
+      "label": "WhatsApp number",
+      "info": "Include country code, digits only (e.g. 97312345678). Spaces and + are removed automatically."
+    },
+    {
+      "type": "textarea",
+      "id": "prefilled_message",
+      "label": "Pre-filled customer message",
+      "default": "Hi! I have a question about your store."
+    },
+    {
+      "type": "checkbox",
+      "id": "include_page_info",
+      "label": "Add the current page link to the message",
+      "info": "Helpful for product questions.",
+      "default": true
+    },
+
+    {
+      "type": "header",
+      "content": "Opening popup"
+    },
+    {
+      "type": "text",
+      "id": "header_title",
+      "label": "Popup title",
+      "default": "Chat with us"
+    },
+    {
+      "type": "textarea",
+      "id": "welcome_message",
+      "label": "Welcome message",
+      "default": "Hi there 👋\nHow can we help you today?"
+    },
+    {
+      "type": "text",
+      "id": "reply_time",
+      "label": "Reply time note",
+      "default": "Typically replies within an hour"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "Button label",
+      "default": "Start chat"
+    },
+    {
+      "type": "range",
+      "id": "popup_delay",
+      "label": "Show notification dot after",
+      "info": "Seconds. Set to 0 to turn off.",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "s",
+      "default": 8
+    },
+
+    {
+      "type": "header",
+      "content": "Behavior"
+    },
+    {
+      "type": "checkbox",
+      "id": "allow_drag",
+      "label": "Let customers drag the button",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "allow_hide",
+      "label": "Show a close (×) button on the icon",
+      "info": "Closes the WhatsApp icon completely for that customer.",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "hide_reset_days",
+      "label": "Show again after closed for",
+      "info": "Days. Set to 0 to keep it closed permanently on that device.",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "d",
+      "default": 7
+    },
+    {
+      "type": "checkbox",
+      "id": "show_on_desktop",
+      "label": "Show on desktop",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_on_mobile",
+      "label": "Show on mobile",
+      "default": true
+    },
+
+    {
+      "type": "header",
+      "content": "Position"
+    },
+    {
+      "type": "select",
+      "id": "position",
+      "label": "Default side",
+      "options": [
+        { "value": "right", "label": "Bottom right" },
+        { "value": "left", "label": "Bottom left" }
+      ],
+      "default": "right"
+    },
+    {
+      "type": "range",
+      "id": "offset_x_desktop",
+      "label": "Desktop side offset",
+      "min": 0, "max": 100, "step": 2, "unit": "px", "default": 24
+    },
+    {
+      "type": "range",
+      "id": "offset_y_desktop",
+      "label": "Desktop bottom offset",
+      "min": 0, "max": 150, "step": 2, "unit": "px", "default": 24
+    },
+    {
+      "type": "range",
+      "id": "offset_x_mobile",
+      "label": "Mobile side offset",
+      "min": 0, "max": 60, "step": 2, "unit": "px", "default": 14
+    },
+    {
+      "type": "range",
+      "id": "offset_y_mobile",
+      "label": "Mobile bottom offset",
+      "info": "Increase if it overlaps a sticky add-to-cart bar.",
+      "min": 0, "max": 150, "step": 2, "unit": "px", "default": 80
+    },
+
+    {
+      "type": "header",
+      "content": "Size & style"
+    },
+    {
+      "type": "range",
+      "id": "size_desktop",
+      "label": "Desktop size",
+      "min": 36, "max": 88, "step": 2, "unit": "px", "default": 56
+    },
+    {
+      "type": "range",
+      "id": "size_mobile",
+      "label": "Mobile size",
+      "min": 32, "max": 80, "step": 2, "unit": "px", "default": 48
+    },
+    {
+      "type": "select",
+      "id": "shape",
+      "label": "Button shape",
+      "options": [
+        { "value": "circle", "label": "Circle" },
+        { "value": "rounded", "label": "Rounded square" }
+      ],
+      "default": "circle"
+    },
+    {
+      "type": "color",
+      "id": "button_color",
+      "label": "Button color",
+      "default": "#25D366"
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "Icon & button text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "popup_bg",
+      "label": "Popup background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "popup_text",
+      "label": "Popup text",
+      "default": "#1f2933"
+    },
+    {
+      "type": "range",
+      "id": "z_index",
+      "label": "Layer order (z-index)",
+      "info": "Lower it if it appears above your cart drawer or menus.",
+      "min": 1, "max": 100, "step": 1, "default": 100
+    }
+  ],
+  "presets": [
+    {
+      "name": "Floating WhatsApp"
+    }
+  ]
+}
+{% endschema %}
